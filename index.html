@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Special Message</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: #050505;
+            color: white;
+            font-family: "Poppins", sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(circle at 20% 20%, rgba(0, 70, 160, 0.20), transparent 30%),
+                radial-gradient(circle at 80% 80%, rgba(0, 40, 130, 0.16), transparent 30%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* OPENING SCREEN */
+        .opening {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+        }
+
+        .opening-card {
+            width: min(90%, 500px);
+            min-height: 500px;
+            background: #0c0c0c;
+            border: 1px solid #0b3d91;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 50px 30px;
+            box-shadow:
+                0 0 50px rgba(0, 70, 180, 0.18),
+                inset 0 0 40px rgba(255, 255, 255, 0.01);
+        }
+
+        .small-text {
+            font-family: "Caveat", cursive;
+            font-size: 30px;
+            margin-bottom: 25px;
+            color: #eeeeee;
+        }
+
+        .envelope {
+            width: 190px;
+            height: 130px;
+            position: relative;
+            margin: 20px 0 30px;
+            cursor: pointer;
+            transition: 0.4s ease;
+        }
+
+        .envelope:hover {
+            transform: translateY(-8px) scale(1.04);
+        }
+
+        .envelope-body {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: #0b3d91;
+            border-radius: 8px;
+            box-shadow: 0 15px 35px rgba(0,0,0,.5);
+        }
+
+        .envelope-flap {
+            position: absolute;
+            width: 0;
+            height: 0;
+            border-left: 95px solid transparent;
+            border-right: 95px solid transparent;
+            border-top: 70px solid #1261c9;
+            top: 0;
+            left: 0;
+            z-index: 2;
+        }
+
+        .heart {
+            position: absolute;
+            z-index: 5;
+            top: 47px;
+            left: 79px;
+            font-size: 38px;
+            color: white;
+        }
+
+        .new-mail {
+            font-family: "Caveat", cursive;
+            font-size: 29px;
+            color: #ffffff;
+            margin-bottom: 25px;
+        }
+
+        .open-button {
+            border: none;
+            background: #0b3d91;
+            color: white;
+            padding: 13px 28px;
+            border-radius: 30px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: .3s;
+        }
+
+        .open-button:hover {
+            background: #1670e8;
+            transform: scale(1.05);
+        }
+
+        /* MESSAGE PREVIEW */
+        .message-preview {
+            display: none;
+            min-height: 100vh;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+        }
+
+        .email {
+            width: min(900px, 95%);
+            background: #100b0d;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow:
+                0 20px 70px rgba(0,0,0,.6),
+                0 0 40px rgba(0,70,180,.16);
+        }
+
+        .email-top {
+            background: #0b3d91;
+            padding: 30px 40px;
+        }
+
+        .email-top p {
+            margin: 7px 0;
+            font-size: 15px;
+        }
+
+        .email-top strong {
+            color: #dceaff;
+        }
+
+        .email-message {
+            padding: 35px 40px;
+            background: #0c0c0c;
+        }
+
+        .email-message h2 {
+            font-family: "Caveat", cursive;
+            font-size: 34px;
+            margin-bottom: 25px;
+        }
+
+        .attachment {
+            display: inline-block;
+            color: #4d9aff;
+            text-decoration: underline;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        /* MAIN LETTER */
+        .letter {
+            display: none;
+            min-height: 100vh;
+            padding: 70px 20px;
+            background:
+                linear-gradient(
+                    rgba(0, 0, 0, .88),
+                    rgba(0, 0, 0, .96)
+                ),
+                radial-gradient(circle at top, #06245c, #050505 65%);
+        }
+
+        .letter-container {
+            width: min(850px, 100%);
+            margin: auto;
+            background: #0b0b0b;
+            border: 1px solid #0b3d91;
+            border-radius: 22px;
+            padding: 45px;
+            box-shadow:
+                0 30px 90px rgba(0,0,0,.7),
+                0 0 50px rgba(0,70,180,.16);
+        }
+
+        .decorations {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #1670e8;
+            letter-spacing: 12px;
+            font-size: 18px;
+        }
+
+        /* IMAGE PLACEHOLDER */
+        .picture-area {
+            width: 230px;
+            height: 230px;
+            margin: 0 auto 35px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #070e18, #0b2450);
+            border: 3px solid #1261c9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            box-shadow: 0 0 40px rgba(0, 70, 180, .28);
+        }
+
+        .picture-area span {
+            color: #8e8e8e;
+            font-size: 14px;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .picture-area img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .greeting {
+            font-family: "Caveat", cursive;
+            font-size: 40px;
+            color: #ffffff;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .letter p {
+            font-family: "Caveat", cursive;
+            font-size: 24px;
+            line-height: 1.55;
+            color: #f2f2f2;
+            margin-bottom: 22px;
+        }
+
+        .highlight {
+            color: #4d9aff;
+        }
+
+        .signature {
+            text-align: right;
+            margin-top: 35px;
+        }
+
+        .signature p {
+            margin-bottom: 4px;
+        }
+
+        .signature-name {
+            color: #4d9aff !important;
+            font-size: 30px !important;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 50px;
+            padding-top: 25px;
+            border-top: 1px solid #102d5c;
+            font-family: "Caveat", cursive;
+            color: #777;
+            font-size: 20px;
+        }
+
+
+        /* =========================
+           ANIMATIONS
+        ========================= */
+
+        /* Little envelope wiggle */
+        @keyframes envelopeWiggle {
+            0%, 100% { transform: rotate(0deg); }
+            15% { transform: rotate(-4deg); }
+            30% { transform: rotate(4deg); }
+            45% { transform: rotate(-3deg); }
+            60% { transform: rotate(3deg); }
+            75% { transform: rotate(-1.5deg); }
+        }
+
+        .envelope {
+            animation: envelopeWiggle 2.8s ease-in-out infinite;
+            transform-origin: center bottom;
+        }
+
+        .envelope:hover {
+            animation-play-state: paused;
+            transform: translateY(-8px) scale(1.04) rotate(0deg);
+        }
+
+        /* Envelope opening transition */
+        .opening.fade-out {
+            animation: fadeOutScreen .55s ease forwards;
+        }
+
+        @keyframes fadeOutScreen {
+            from { opacity: 1; transform: scale(1); }
+            to { opacity: 0; transform: scale(.96); }
+        }
+
+        /* Email intro pop-up */
+        .message-preview.intro-pop {
+            animation: introPop .8s cubic-bezier(.2,.9,.2,1) both;
+        }
+
+        .message-preview.intro-pop .email {
+            animation: emailPop .9s cubic-bezier(.16,1,.3,1) both;
+        }
+
+        @keyframes introPop {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes emailPop {
+            0% {
+                opacity: 0;
+                transform: translateY(45px) scale(.82) rotate(-2deg);
+            }
+            65% {
+                opacity: 1;
+                transform: translateY(-8px) scale(1.02) rotate(.5deg);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1) rotate(0);
+            }
+        }
+
+        /* Letter entrance */
+        .letter.letter-pop {
+            animation: letterFade .7s ease both;
+        }
+
+        @keyframes letterFade {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .letter.letter-pop .letter-container {
+            animation: letterContainerPop 1s cubic-bezier(.16,1,.3,1) both;
+        }
+
+        @keyframes letterContainerPop {
+            0% {
+                opacity: 0;
+                transform: translateY(45px) scale(.94);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* Picture pop-up */
+        .picture-area.image-pop {
+            animation: imagePop 1s cubic-bezier(.16,1,.3,1) both;
+        }
+
+        @keyframes imagePop {
+            0% {
+                opacity: 0;
+                transform: scale(.35) rotate(-12deg);
+            }
+            65% {
+                opacity: 1;
+                transform: scale(1.08) rotate(2deg);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) rotate(0);
+            }
+        }
+
+        /* Typewriter cursor */
+        .typewriter {
+            position: relative;
+        }
+
+        .typewriter::after {
+            content: "|";
+            color: #4d9aff;
+            font-family: "Poppins", sans-serif;
+            font-size: .8em;
+            margin-left: 2px;
+            animation: cursorBlink .7s step-end infinite;
+        }
+
+        .typewriter.finished::after {
+            display: none;
+        }
+
+        @keyframes cursorBlink {
+            0%, 45% { opacity: 1; }
+            46%, 100% { opacity: 0; }
+        }
+
+        /* Make sure hidden typed text doesn't flash before JS starts. */
+        .typing-ready {
+            visibility: hidden;
+        }
+
+        .typing-ready.typing-active {
+            visibility: visible;
+        }
+
+        @media (max-width: 600px) {
+            .opening-card {
+                min-height: 450px;
+            }
+
+            .letter-container {
+                padding: 30px 22px;
+            }
+
+            .picture-area {
+                width: 190px;
+                height: 190px;
+            }
+
+            .greeting {
+                font-size: 34px;
+            }
+
+            .letter p {
+                font-size: 21px;
+            }
+
+            .email-top,
+            .email-message {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- OPENING SCREEN -->
+    <section class="opening" id="opening">
+        <div class="opening-card">
+
+            <div class="small-text">
+                hey, you!
+            </div>
+
+            <div class="envelope" onclick="openMessage()">
+                <div class="envelope-body"></div>
+                <div class="envelope-flap"></div>
+                <div class="heart">♥</div>
+            </div>
+
+            <div class="new-mail">
+                you've got a new message
+            </div>
+
+            <button class="open-button" onclick="openMessage()">
+                Open it
+            </button>
+
+        </div>
+    </section>
+
+    <!-- EMAIL SCREEN -->
+    <section class="message-preview" id="messagePreview">
+        <div class="email">
+
+            <div class="email-top">
+                <p><strong>From:</strong> Someone special</p>
+                <p><strong>To:</strong> You</p>
+                <p><strong>Subject:</strong> A little surprise for you</p>
+            </div>
+
+            <div class="email-message">
+                <h2>I have something to tell you...</h2>
+
+                <p>
+                    Check out this little surprise I made just for you.
+                </p>
+
+                <span class="attachment" onclick="showLetter()">
+                    ✦ open attachment ✦
+                </span>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- LETTER -->
+    <section class="letter" id="letter">
+        <div class="letter-container">
+
+            <div class="decorations">
+                ✦ ♥ ✦ ♥ ✦
+            </div>
+
+            <!-- IMAGE PLACEHOLDER -->
+            <div class="picture-area">
+                <img src="special-photo.png" alt="Special photo">
+            </div>
+
+            <h1 class="greeting">
+                “Happy Birthday, Ezekiel!”
+            </h1>
+
+            <p class="typewriter-text typing-ready">
+                The moment I approached you just for fun turned out to be the moment I started my life with you. I know you hate reading, English, long messages, and stuff, but you ain’t got no choice, babe, ’cause I’m your girlfriend, lol. Opposites attract????
+            </p>
+
+            <p class="typewriter-text typing-ready">
+                I just wanna thank you for coming into my life and changing it for the better. I love being loved by you, and I’m grateful that I got to learn how to love you little by little.
+            </p>
+
+            <p class="typewriter-text typing-ready">
+                All I wish for you is to continue being a loving, caring, and understanding person to everyone around you. Pursue your dreams and everything you’ll cherish in the future. I’ll be here supporting you every step of the way. Never get tired or scared to try new things and explore on your own. But if you ever get frustrated, it’s okay to stop and let the rest become history. Nandito lang ako palagi para sa’yo.
+            </p>
+
+            <p class="typewriter-text typing-ready">
+                It is my pleasure to celebrate your 19th birthday with you in this lifetime. I am beyond proud that I get to call myself your “girlfriend,” and you will forever be able to call me “yours.”
+            </p>
+
+            <p class="typewriter-text typing-ready">
+                I love you, babe, and I will always love you in every way I can. I love you, Kiel. Happiest birthday, my handsome man:)
+            </p>
+
+            <div class="signature">
+                <p class="typewriter-text typing-ready">With all my heart,</p>
+                <p class="signature-name">
+                    Your beautiful girlfriend ♥
+                </p>
+            </div>
+
+            <div class="footer">
+                Made with love, just for you.
+            </div>
+
+        </div>
+    </section>
+
+    <script>
+        function openMessage() {
+            const opening = document.getElementById("opening");
+            const preview = document.getElementById("messagePreview");
+
+            opening.classList.add("fade-out");
+
+            setTimeout(() => {
+                opening.style.display = "none";
+                preview.style.display = "flex";
+                preview.classList.add("intro-pop");
+
+                window.scrollTo({
+                    top: 0,
+                    behavior: "smooth"
+                });
+            }, 500);
+        }
+
+        function showLetter() {
+            const preview = document.getElementById("messagePreview");
+            const letter = document.getElementById("letter");
+            const image = letter.querySelector(".picture-area");
+
+            preview.style.display = "none";
+            letter.style.display = "block";
+            letter.classList.add("letter-pop");
+
+            // Pop the image in slightly after the letter appears.
+            setTimeout(() => {
+                image.classList.add("image-pop");
+            }, 350);
+
+            window.scrollTo({
+                top: 0,
+                behavior: "smooth"
+            });
+
+            // Start the letter typing after the image has popped in.
+            setTimeout(startTypewriter, 900);
+        }
+
+        function startTypewriter() {
+            const elements = document.querySelectorAll(".typewriter-text");
+            let index = 0;
+
+            function typeNext() {
+                if (index >= elements.length) return;
+
+                const element = elements[index];
+                const text = element.textContent.trim();
+
+                element.textContent = "";
+                element.classList.add("typing-active", "typewriter");
+
+                let charIndex = 0;
+
+                function typeChar() {
+                    if (charIndex < text.length) {
+                        element.textContent += text.charAt(charIndex);
+                        charIndex++;
+
+                        // Slightly varied typing speed for a more natural feel.
+                        const delay = text.charAt(charIndex - 1) === " " ? 18 : 28;
+                        setTimeout(typeChar, delay);
+                    } else {
+                        element.classList.add("finished");
+                        index++;
+                        setTimeout(typeNext, 220);
+                    }
+                }
+
+                typeChar();
+            }
+
+            typeNext();
+        }
+    </script>
+
+</body>
+</html>
